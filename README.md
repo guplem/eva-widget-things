@@ -51,7 +51,7 @@ Eva answers `eva/task-app.json` with what the command printed. Any command that 
 | `readyThingsTruncated` | `true` when `readyThings` holds only the first ones.                             |
 | `readyThings`          | The ready Things, in priority order.                                             |
 
-A Thing has `id`, `groupId`, `groupName`, `name`, `description`, `importance` (0 to 1), `importanceLevel` (`negligible`, `desirable`, `mandatory` or `critical`), `durationMinimumMinutes`, `durationMaximumMinutes`, `state` (`ready` or `blocked`), `blockReason`, `completion` and `url`.
+A Thing has `id`, `groupId`, `groupName`, `name`, `description`, `importance` (0 to 1), `importanceLevel` (`negligible`, `desirable`, `mandatory` or `critical`), `durationMinimumMinutes`, `durationMaximumMinutes`, `state` (`ready` or `blocked`), `blockReason`, `completion` and `url`. A Thing needs a `name` or a `description`: with only a description, the widget shows the description as its title.
 
 The widget ignores unknown fields, and reads a missing field, or one of another type, as missing. It shows each text as text, never as HTML, and makes a link only of an `https` address.
 
