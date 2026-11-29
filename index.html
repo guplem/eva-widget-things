@@ -12,26 +12,16 @@
   <body>
     <main class="widget" data-size="medium">
       <header class="widget-header">
-        <h1 class="widget-title">Habits</h1>
+        <h1 class="widget-title">Things</h1>
         <p class="widget-summary" data-role="summary"></p>
       </header>
-      <ul class="habit-list" data-role="habits"></ul>
+      <div class="widget-body" data-role="body">
+        <p class="loading">Loading…</p>
+      </div>
       <footer class="widget-footer">
-        <p class="widget-location" data-role="location"></p>
-        <p class="widget-note" data-role="note" hidden></p>
-        <!-- Eva shows these after she answers "hello": see the asks of the contract. -->
-        <p class="widget-asks">
-          <button type="button" class="widget-ask" data-ask="chat" hidden>Chat about my habits</button>
-          <button type="button" class="widget-ask" data-ask="open" hidden>Open the folder in Eva</button>
-        </p>
+        <p class="status" data-role="status"></p>
         <!-- A link opens in a new tab: Eva's sandbox allows this after a tap. -->
-        <a
-          class="widget-link"
-          href="https://github.com/guplem/eva/blob/main/docs/widgets.md"
-          target="_blank"
-          rel="noopener noreferrer"
-          >How widgets work</a
-        >
+        <a class="instance" data-role="instance" target="_blank" rel="noopener noreferrer" hidden>Open Things</a>
       </footer>
     </main>
   </body>
