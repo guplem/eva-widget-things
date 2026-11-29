@@ -25,11 +25,47 @@ Each size shows what fits: the small and header sizes show the active Thing, or 
 
 ## Set it up
 
-1. Set the task app command of your Eva so that it prints the snapshot. For Things, that is `things snapshot --out -`, with the `--config-dir` of that Eva. Eva's guide explains the command: [The task app command](https://github.com/guplem/eva/blob/main/docs/guide/reference.md#the-task-app-command).
-2. Add the widget to Eva by its address: `https://github.com/guplem/eva-widget-things`. In the Eva of the person who owns this repository, the widget project shows in the list of widgets by itself.
-3. Turn it on. Eva asks you to allow it to read your task app.
+Do these three steps once for each Eva.
 
-The widget needs Eva with [widget contract](https://github.com/guplem/eva/blob/main/docs/widgets.md) 6, which adds the task app input.
+### 1. Set the task app command
+
+Eva runs one command to read your task app, and gives its output to the widget. For Things, the command is `things snapshot`:
+
+```json
+"taskApp": {
+  "command": ["/home/you/.local/bin/things", "snapshot", "--out", "-", "--tz", "Europe/Madrid", "--config-dir", "/home/you/.config/eva/things"]
+}
+```
+
+Change three values:
+
+- **The path of `things`.** `which things` prints it. Write the full path.
+- **Your time zone**, after `--tz`. The command fails without it. Use the name of your zone, such as `America/Chicago`, so that summer time is right.
+- **The folder of the Things login of that Eva**, after `--config-dir`. It is the folder that you gave to `things login`.
+
+The setting lives in `config.json`, in the home folder of that Eva. There are two ways to write it:
+
+- **Ask Eva in a chat:** "Add `taskApp.command` to your `config.json`, with this value: ...". Eva asks you to approve the change before she writes the file.
+- **Edit `config.json` yourself**, and keep it valid JSON.
+
+Eva reads the command at each run, so you do not restart her. The command runs with the rights of Eva. For that reason, a widget or a web page cannot set it, and Eva always asks before she changes it. Eva's guide has the details: [The task app command](https://github.com/guplem/eva/blob/main/docs/guide/reference.md#the-task-app-command).
+
+To test the command, run it in a terminal. It must print JSON that starts with `"version": 1`.
+
+### 2. Add the widget
+
+Add the widget to Eva by its address: `https://github.com/guplem/eva-widget-things`. In the Eva of the person who owns this repository, the widget project shows in the list of widgets by itself.
+
+### 3. Turn it on
+
+Eva asks you to allow the widget to read your task app. Allow it.
+
+### When it does not work
+
+- **"No task app yet":** the command is not set. Do step 1.
+- **"Things is not available now":** the command failed. Run it in a terminal to see the error. Eva's log names the reason too. A missing `--tz`, a wrong path, or a login that ended are the usual causes.
+
+The widget needs Eva with [widget contract](https://github.com/guplem/eva/blob/main/docs/widgets.md) 6, which adds the task app input. To set up Things itself for Eva, see [Recommended task app: Things](https://github.com/guplem/eva/blob/main/docs/guide/setup.md#recommended-task-app-things) in Eva's guide.
 
 ## The snapshot that it reads
 
