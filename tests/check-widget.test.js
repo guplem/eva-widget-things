@@ -1,5 +1,5 @@
 // The schema check of scripts/check-widget.js, on a copy of this widget with one change.
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,17 +14,41 @@ after(async () => {
   await Promise.all(copies.map((folder) => rm(folder, { recursive: true, force: true })));
 });
 
-/** A copy of the widget files that the check reads, with `change` applied to the habits schema. */
+/**
+ * A copy of the widget files that the check reads, with one more input that writes: a folder with
+ * the data schema `schemas/notes.json`. The widget itself writes nothing, so the test brings the
+ * schema, and `change` applies to it.
+ */
 async function copyWith(change) {
   const folder = await mkdtemp(join(tmpdir(), "widget-"));
   copies.push(folder);
-  for (const path of ["eva-widget.json", "config.json", "schemas", "data"]) {
-    await cp(join(widget, path), join(folder, path), { recursive: true });
-  }
-  const path = join(folder, "schemas", "habits.json");
-  const schema = JSON.parse(await readFile(path, "utf8"));
+  await cp(join(widget, "config.json"), join(folder, "config.json"));
+  const manifest = JSON.parse(await readFile(join(widget, "eva-widget.json"), "utf8"));
+  manifest.inputs = [
+    ...(manifest.inputs ?? []),
+    {
+      id: "notes",
+      type: "folder",
+      label: "Notes",
+      description: "A folder of notes.",
+      why: "The test writes notes.",
+      required: false,
+      access: "write",
+      schema: "schemas/notes.json",
+      files: "*.json",
+    },
+  ];
+  await writeFile(join(folder, "eva-widget.json"), JSON.stringify(manifest));
+  const schema = {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    type: "object",
+    properties: { note: { type: "string" } },
+  };
   change(schema);
-  await writeFile(path, JSON.stringify(schema));
+  await mkdir(join(folder, "schemas"));
+  await writeFile(join(folder, "schemas", "notes.json"), JSON.stringify(schema));
+  await mkdir(join(folder, "data", "notes"), { recursive: true });
+  await writeFile(join(folder, "data", "notes", "index.json"), "[]");
   return folder;
 }
 
@@ -37,7 +61,7 @@ test("an abbreviation fails, with its name", async () => {
     schema.properties.loc = { type: "string" };
   });
   assert.deepEqual(await checkWidget(folder), [
-    'schemas/habits.json: the field name "loc" breaks the naming rules (camelCase, full English words, no abbreviation).',
+    'schemas/notes.json: the field name "loc" breaks the naming rules (camelCase, full English words, no abbreviation).',
   ]);
 });
 

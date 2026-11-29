@@ -15,140 +15,539 @@ body {
 }
 
 .widget {
+  /* The widget contract keeps this square at the top right free: Eva puts her buttons there. */
+  --corner: 56px;
+  --pad: clamp(8px, 3vmin, 24px);
+  --gap: clamp(6px, 1.6vmin, 14px);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: clamp(4px, 2vmin, 16px);
+  gap: var(--gap);
   width: 100vw;
   height: 100vh;
-  padding: clamp(8px, 3vmin, 32px);
+  padding: var(--pad);
   overflow: hidden;
   background: var(--panel, #ffffff);
 }
 
 .widget-header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+  flex: none;
+  align-items: center;
   gap: 4px 12px;
-  /* Eva puts her full-screen button over the top right corner (docs/widgets.md, "Sizes"). */
-  padding-right: 56px;
+  /* The header fills the free corner, so the body starts below it. */
+  min-height: calc(var(--corner) - var(--pad) - var(--gap));
+  padding-right: calc(var(--corner) - var(--pad));
 }
 
 .widget-title {
+  flex: none;
   margin: 0;
-  font-size: clamp(16px, 6vmin, 40px);
+  font-size: clamp(15px, 5vmin, 26px);
 }
 
-.widget-summary,
-.widget-location,
-.widget-note {
+.widget-summary {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted, #5d6475);
+  font-size: clamp(12px, 3vmin, 15px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+  /* A long list scrolls inside the widget, never sideways. */
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.loading {
+  margin: auto;
+  color: var(--muted, #5d6475);
+}
+
+.widget-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 12px;
+}
+
+.status {
   margin: 0;
   color: var(--muted, #5d6475);
-  font-size: clamp(12px, 3.5vmin, 22px);
 }
 
-.widget-note {
-  color: var(--warn, #9a6b00);
-}
-
-.widget-link {
-  color: var(--accent, #3b82f6);
-  font-size: clamp(12px, 3.5vmin, 22px);
-}
-
-.habit-list {
-  display: grid;
-  flex: 1;
-  grid-auto-rows: minmax(2.5em, 1fr);
-  gap: clamp(4px, 1.5vmin, 12px);
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.habit {
-  display: flex;
-}
-
-.habit-check {
-  flex: 1;
-  padding: 0 1em;
-  border: 1px solid var(--line, #d9dce5);
-  border-radius: 12px;
-  background: var(--chip, #eef0f5);
-  color: inherit;
-  font: inherit;
-  font-size: clamp(14px, 4vmin, 28px);
-  text-align: left;
-  cursor: pointer;
-}
-
-.habit-check[aria-pressed="true"] {
-  border-color: var(--accent, #3b82f6);
-  background: var(--accent, #3b82f6);
-  color: var(--on-accent, #ffffff);
-}
-
-/* Small: the count fills the card, with no list. */
-.widget[data-size="small"] .habit-list {
+.status:empty {
   display: none;
 }
 
-.widget[data-size="small"] .widget-header {
+/* Old data: a word and a shape, never a colour alone. */
+.status.stale {
+  color: color-mix(in oklab, var(--warn, #9a6b00) 75%, var(--ink, #1f2430));
+  font-weight: 600;
+}
+
+.status.stale::before {
+  content: "⚠ ";
+}
+
+.instance {
+  margin-left: auto;
+  color: var(--accent-ink, #2563eb);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.instance:hover,
+.instance:focus-visible {
+  text-decoration: underline;
+}
+
+.instance[hidden] {
+  display: none;
+}
+
+/* --- The active and the next Thing -------------------------------------------------------------- */
+
+.now {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--chip, #eef0f5);
+}
+
+.card.active {
+  background: var(--soft, #e3edff);
+  color: var(--soft-ink, #1e3a8a);
+}
+
+.card.active.none {
+  background: var(--chip, #eef0f5);
+  color: var(--muted, #5d6475);
+}
+
+.label {
+  color: var(--muted, #5d6475);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card.active:not(.none) .label {
+  color: var(--soft-ink, #1e3a8a);
+  opacity: 0.8;
+}
+
+.thing-name {
+  min-width: 0;
+  color: inherit;
+  font-weight: 650;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.thing-name:hover,
+a.thing-name:focus-visible {
+  text-decoration: underline;
+}
+
+.card .thing-name {
+  font-size: clamp(14px, 3.6vmin, 20px);
+}
+
+.card.active:not(.none) .thing-name {
+  font-size: clamp(15px, 4.4vmin, 24px);
+}
+
+.thing-name.quiet {
+  font-weight: 500;
+  font-style: italic;
+}
+
+.reason {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.description {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0.85;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.blocked {
+  color: color-mix(in oklab, var(--warn, #9a6b00) 75%, var(--ink, #1f2430));
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* --- Group, importance and duration ------------------------------------------------------------ */
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--muted, #5d6475);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.card.active:not(.none) .details {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Each level has its own shape: an empty ring, a dot, a square and a diamond. */
+.level::before {
+  flex: none;
+  content: "";
+  width: 7px;
+  height: 7px;
+  box-sizing: border-box;
+  background: currentColor;
+}
+
+.level-negligible::before {
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: none;
+}
+
+.level-desirable::before {
+  border-radius: 50%;
+}
+
+.level-mandatory {
+  color: color-mix(in oklab, var(--warn, #9a6b00) 75%, var(--ink, #1f2430));
+}
+
+.level-critical {
+  color: var(--bad, #c0392b);
+  font-weight: 650;
+}
+
+.level-critical::before {
+  transform: rotate(45deg);
+}
+
+.card.active:not(.none) .level {
+  color: inherit;
+}
+
+/* --- The ready Things -------------------------------------------------------------------------- */
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 4px;
+  color: var(--muted, #5d6475);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--chip, #eef0f5);
+  color: var(--muted, #5d6475);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ready-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ready-thing {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 7px 2px;
+  border-top: 1px solid var(--line, #d9dce5);
+}
+
+.ready-thing:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.ready-thing .thing-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.more {
+  margin: 2px 0 0;
+  color: var(--muted, #5d6475);
+  font-size: 12px;
+}
+
+/* --- The groups, in the largest sizes ---------------------------------------------------------- */
+
+.group-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--line, #d9dce5);
+  border-radius: 999px;
+  color: inherit;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+a.group-chip:hover,
+a.group-chip:focus-visible {
+  border-color: var(--accent, #3b82f6);
+}
+
+/* --- The states with no Thing ------------------------------------------------------------------ */
+
+.state {
+  display: flex;
   flex: 1;
   flex-direction: column;
-  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--chip, #eef0f5);
+}
+
+.state strong {
+  font-size: clamp(14px, 3.6vmin, 18px);
+}
+
+.state p {
+  margin: 0;
+  color: var(--muted, #5d6475);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.state.warn {
+  background: var(--warn-bg, #fdf3d8);
+}
+
+.state.bad {
+  background: var(--bad-bg, #fbe4e1);
+}
+
+.state.warn strong,
+.state.bad strong,
+.state.warn p,
+.state.bad p {
+  color: var(--ink, #1f2430);
+}
+
+.state.warn strong::before,
+.state.bad strong::before {
+  content: "⚠ ";
+}
+
+/* --- Sizes ------------------------------------------------------------------------------------- */
+
+/* Large and wider: the active and next Things side by side, the list beside or below them. */
+@media (min-width: 560px) {
+  .widget[data-size="large"] .now,
+  .widget[data-size="xlarge"] .now,
+  .widget[data-size="full"] .now {
+    flex-direction: row;
+  }
+
+  .widget[data-size="large"] .now > .card,
+  .widget[data-size="xlarge"] .now > .card,
+  .widget[data-size="full"] .now > .card {
+    flex: 1 1 0;
+  }
+
+  .widget[data-size="large"] .now > .card.active,
+  .widget[data-size="xlarge"] .now > .card.active,
+  .widget[data-size="full"] .now > .card.active {
+    flex-grow: 1.6;
+  }
+}
+
+/* Small: the focus fills the card. */
+.widget[data-size="small"] .widget-title {
+  font-size: 14px;
+}
+
+.widget[data-size="small"] .card,
+.widget[data-size="medium"] .card {
+  padding: 8px 10px;
+}
+
+.widget[data-size="small"] .widget-body > .card {
+  flex: 1;
   justify-content: center;
 }
 
-.widget[data-size="small"] .widget-summary {
-  color: var(--ink, #1f2430);
-  font-size: clamp(16px, 9vmin, 48px);
+.widget[data-size="small"] .widget-body > .card .thing-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
-/* Header: one wide, short line beside Eva's greeting, with the title and the count only. */
-.widget[data-size="header"] .habit-list,
+.widget[data-size="small"] .instance {
+  display: none;
+}
+
+/* Medium: one short row. The active and next Things side by side when there is room. */
+@media (min-width: 380px) {
+  .widget[data-size="medium"] .now {
+    flex-direction: row;
+  }
+
+  .widget[data-size="medium"] .now > .card {
+    flex: 1 1 0;
+  }
+}
+
+/* Header: one line beside Eva's greeting, with the title, the focus and the time left. */
+.widget[data-size="header"] {
+  flex-direction: row;
+  align-items: center;
+  padding-right: var(--corner);
+}
+
+.widget[data-size="header"] .widget-header {
+  flex-direction: row-reverse;
+  order: 2;
+  min-height: 0;
+  padding-right: 0;
+}
+
+.widget[data-size="header"] .widget-title,
 .widget[data-size="header"] .widget-footer {
   display: none;
 }
 
-.widget[data-size="header"] .widget-header {
-  flex: 1;
-  flex-wrap: nowrap;
-  align-items: center;
+.widget[data-size="header"] .widget-body {
+  align-self: stretch;
+  justify-content: center;
+  overflow: hidden;
 }
 
-/* Large, xlarge and full: the list takes two columns when the space is wide. */
-@media (min-aspect-ratio: 3/2) {
-  .widget[data-size="large"] .habit-list,
-  .widget[data-size="xlarge"] .habit-list,
-  .widget[data-size="full"] .habit-list {
-    grid-template-columns: repeat(2, 1fr);
+.widget[data-size="header"] .widget-body > .card,
+.widget[data-size="header"] .widget-body > .state {
+  flex: 1;
+  justify-content: center;
+  padding: 6px 12px;
+}
+
+.widget[data-size="header"] .card .thing-name,
+.widget[data-size="header"] .reason {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget[data-size="header"] .state p {
+  display: none;
+}
+
+/* Small: the time left takes the place of the title, and the footer shows only a warning. */
+.widget[data-size="small"] .widget-title:has(+ .widget-summary:not(:empty)) {
+  display: none;
+}
+
+.widget[data-size="small"] .widget-summary {
+  text-align: left;
+}
+
+.widget[data-size="small"] .status:not(.stale) {
+  display: none;
+}
+
+.widget[data-size="small"] .state p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Medium: one line for each name, and the list only when the card is tall enough for it. */
+.widget[data-size="medium"] .card .thing-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-height: 259px) {
+  .widget[data-size="medium"] .ready {
+    display: none;
   }
 }
 
-/* The asks to Eva: hidden outside Eva, where nobody answers them. */
-.widget-asks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: 0;
+.widget[data-size="small"] .card .details,
+.widget[data-size="small"] .card .blocked {
+  display: none;
 }
 
-.widget-ask {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent, #3b82f6);
-  font: inherit;
-  font-size: clamp(12px, 3.5vmin, 22px);
-  cursor: pointer;
-}
-
-.widget-ask[hidden] {
+/* An empty footer would leave a gap under the card. */
+.widget[data-size="small"] .widget-footer:not(:has(.status.stale)) {
   display: none;
 }
