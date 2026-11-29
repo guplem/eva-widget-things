@@ -551,3 +551,17 @@ a.group-chip:focus-visible {
 .widget[data-size="small"] .widget-footer:not(:has(.status.stale)) {
   display: none;
 }
+
+/* A Thing with no name shows its description as its title: two lines at most. */
+.thing-name.untitled {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.widget[data-size="small"] .widget-body > .card .thing-name.untitled {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}

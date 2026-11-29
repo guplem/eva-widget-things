@@ -195,3 +195,24 @@ test("a part with nothing to show leaves no text behind", async ({ page }) => {
   });
   await expect(page.locator('[data-role="body"]')).not.toContainText("null");
 });
+
+test("a Thing with only a description shows it once, as its title, in two lines at most", async ({ page }) => {
+  const description = "Ask the neighbours whether they took in the parcel. ".repeat(6).trim();
+  const untitled = thing({ id: "untitled", name: "", description });
+  await open(page, "large", {
+    body: snapshot({
+      activeThing: untitled,
+      activeThingSince: minutesAgo(5),
+      readyThingCount: 1,
+      readyThings: [untitled],
+    }),
+  });
+  const card = page.locator('[data-role="active"]');
+  const title = card.locator(".thing-name");
+  await expect(title).toHaveText(description);
+  await expect(card.locator(".description")).toHaveCount(0);
+  const lines = await title.evaluate(
+    (node) => node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight),
+  );
+  expect(lines).toBeLessThanOrEqual(2.1);
+});

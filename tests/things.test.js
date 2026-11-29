@@ -153,3 +153,17 @@ test("the example moves to the present, and keeps its time spans", () => {
   assert.equal(shifted.activeThingSince, "2026-11-18T09:40:00.000Z");
   assert.equal(shifted.nextAvailableAt, "2026-11-18T12:00:00.000Z");
 });
+
+test("a Thing with no name but a description keeps it, with the description as its title", () => {
+  const { snapshot } = readSnapshot({
+    version: 1,
+    readyThings: [
+      { id: "a", name: "", description: "Ask the neighbours about the parcel" },
+      { id: "b", description: "   " },
+    ],
+  });
+  assert.equal(snapshot.readyThings.length, 1);
+  assert.equal(snapshot.readyThings[0].name, "Ask the neighbours about the parcel");
+  assert.equal(snapshot.readyThings[0].description, null);
+  assert.equal(snapshot.readyThings[0].untitled, true);
+});

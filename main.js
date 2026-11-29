@@ -84,7 +84,9 @@ function link(className, url, ...children) {
 
 /** The name of a Thing: a link when it has an https address, plain text otherwise. */
 function thingName(thing, className) {
-  return thing.url === null ? element("span", className, thing.name) : link(className, thing.url, thing.name);
+  // A description in place of a name can be long: it shows in two lines at most.
+  const classes = thing.untitled ? `${className} untitled` : className;
+  return thing.url === null ? element("span", classes, thing.name) : link(classes, thing.url, thing.name);
 }
 
 /** The level of importance as a word with a shape, so it never rests on colour alone. */

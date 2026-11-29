@@ -35,15 +35,21 @@ export function safeLink(value) {
   }
 }
 
-/** A Thing with each field that the widget reads, or null when it has no name. */
+/**
+ * A Thing with each field that the widget reads, or null when it has neither a name nor a
+ * description. Things needs one of the two, so a Thing with only a description takes it as its
+ * title (`untitled`), and shows it once.
+ */
 function readThing(value) {
   if (!isObject(value)) return null;
   const name = text(value.name);
-  if (name === null) return null;
+  const description = text(value.description);
+  if (name === null && description === null) return null;
   return {
     id: typeof value.id === "string" || typeof value.id === "number" ? String(value.id) : null,
-    name,
-    description: text(value.description),
+    name: name ?? description,
+    description: name === null ? null : description,
+    untitled: name === null,
     groupName: text(value.groupName),
     importanceLevel: importanceLevels.includes(value.importanceLevel) ? value.importanceLevel : null,
     durationMinimumMinutes: count(value.durationMinimumMinutes),
