@@ -1,7 +1,8 @@
 // The widget reads the person's task app through fetch to a relative path. Inside Eva, Eva answers
 // eva/task-app.json with what the task app command printed: here, the snapshot of Things. Outside
-// Eva, that path answers 404, and the widget shows the mock example/task-app.json. It writes
-// nothing. See the contract: https://github.com/guplem/eva/blob/main/docs/widgets.md
+// Eva, that path answers 404, and the widget shows the mock example/task-app.json. It writes only
+// its own state, eva/state.json: the sort of the ready Things. Outside Eva, the sort stays in
+// memory. See the contract: https://github.com/guplem/eva/blob/main/docs/widgets.md
 import {
   agoWords,
   availableWords,
@@ -14,6 +15,7 @@ import {
   readyList,
   shiftExample,
   sinceWords,
+  sortOrders,
 } from "./things.js";
 
 const sizes = ["small", "medium", "large", "tall", "xlarge", "header", "full"];
@@ -28,8 +30,12 @@ const bodyElement = root.querySelector('[data-role="body"]');
 const statusElement = root.querySelector('[data-role="status"]');
 const instanceElement = root.querySelector('[data-role="instance"]');
 
-/** The last answer that the widget could read, and whether the last read failed after it. */
-const state = { result: null, example: false, failedSince: false };
+/**
+ * The last answer that the widget could read, and whether the last read failed after it. `saved` is
+ * the widget's own state as Eva keeps it, or null when it could not be read: then the widget saves
+ * nothing, so it never drops the keys that it does not know.
+ */
+const state = { result: null, example: false, failedSince: false, saved: null, readySort: sortOrders[0].id };
 
 // --- Reading ---------------------------------------------------------------------------------------
 
@@ -50,6 +56,35 @@ async function load() {
     return { result: readSnapshot(answer.value), example: false };
   } catch {
     return { result: { kind: "failed" }, example: false };
+  }
+}
+
+/** The sort that the person picked last, from the widget's own state. */
+async function loadSort() {
+  try {
+    const answer = await readJson("eva/state.json");
+    const value = answer.value;
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return;
+    state.saved = value;
+    if (sortOrders.some((order) => order.id === value.readySort)) state.readySort = value.readySort;
+  } catch {
+    // No state to read, as outside Eva: the sort stays the default.
+  }
+}
+
+/** Keeps the sort in the widget's own state, with each other key as it was. Outside Eva the PUT fails. */
+async function saveSort() {
+  if (state.saved === null) return;
+  const saved = { ...state.saved, readySort: state.readySort };
+  try {
+    const response = await fetch("eva/state.json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(saved),
+    });
+    if (response.ok) state.saved = saved;
+  } catch {
+    // The sort stays in memory.
   }
 }
 
@@ -190,8 +225,31 @@ function nextCard(snapshot) {
   return card;
 }
 
+/** The menu that sorts the ready Things. A change listener, as the sandbox blocks a form submit. */
+function sortMenu() {
+  const menu = element(
+    "select",
+    "sort",
+    ...sortOrders.map((order) => {
+      const option = element("option", "", order.label);
+      option.value = order.id;
+      return option;
+    }),
+  );
+  menu.value = state.readySort;
+  menu.dataset.role = "sort";
+  menu.setAttribute("aria-label", "Sort the ready Things");
+  menu.addEventListener("change", () => {
+    state.readySort = menu.value;
+    render();
+    root.querySelector('[data-role="sort"]')?.focus();
+    void saveSort();
+  });
+  return menu;
+}
+
 function readySection(snapshot, size) {
-  const { items, more, total } = readyList(snapshot, listLimits[size]);
+  const { items, more, total } = readyList(snapshot, listLimits[size], state.readySort);
   if (total === 0) return null;
   const list = element(
     "ul",
@@ -205,7 +263,12 @@ function readySection(snapshot, size) {
   return element(
     "section",
     "ready",
-    element("h2", "section-title", heading, element("span", "count", String(total))),
+    element(
+      "div",
+      "ready-header",
+      element("h2", "section-title", heading, element("span", "count", String(total))),
+      sortMenu(),
+    ),
     list,
     moreLine,
   );
@@ -341,6 +404,7 @@ async function start() {
   const size = new URLSearchParams(window.location.search).get("size");
   // Opened alone in a browser, the widget shows its full-screen view.
   root.dataset.size = sizes.includes(size) ? size : "full";
+  await loadSort();
   await refresh();
   setInterval(() => void refresh(), refreshMs);
   // Tests wait for this flag: every part of the widget has its content now.

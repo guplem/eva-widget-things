@@ -12,6 +12,8 @@ import {
   safeLink,
   shiftExample,
   sinceWords,
+  sortReady,
+  sortOrders,
 } from "../things.js";
 
 const nowMs = Date.parse("2026-11-18T10:00:00Z");
@@ -166,4 +168,78 @@ test("a Thing with no name but a description keeps it, with the description as i
   assert.equal(snapshot.readyThings[0].name, "Ask the neighbours about the parcel");
   assert.equal(snapshot.readyThings[0].description, null);
   assert.equal(snapshot.readyThings[0].untitled, true);
+});
+
+/** A ready Thing as readSnapshot gives it, for the sorts. */
+function ready(id, changes = {}) {
+  return readSnapshot({
+    version: 1,
+    readyThings: [
+      {
+        id,
+        name: changes.name ?? id,
+        groupName: "Home",
+        importance: 0.5,
+        durationMinimumMinutes: 10,
+        durationMaximumMinutes: 10,
+        ...changes,
+      },
+    ],
+  }).snapshot.readyThings[0];
+}
+
+const ids = (things) => things.map((thing) => thing.id);
+
+test("best first is the order of Things' own pick with unlimited time: importance first", () => {
+  const things = [ready("low", { importance: 0.2 }), ready("high", { importance: 0.9 }), ready("mid")];
+  assert.deepEqual(ids(sortReady(things, "best")), ["high", "mid", "low"]);
+});
+
+test("best first: with the same importance, a Thing with a deadline goes first, the nearest deadline first", () => {
+  const total = { repetitions: 1, repetitionsUnit: "total" };
+  const things = [
+    ready("none"),
+    ready("later", { finishDate: "2026-12-01T00:00:00Z", frequency: total }),
+    ready("sooner", { finishDate: "2026-11-20T00:00:00Z", frequency: total }),
+    // A finish date of a repeating Thing is its end, not a deadline.
+    ready("repeating", { finishDate: "2026-11-19T00:00:00Z", frequency: { repetitionsUnit: "week" } }),
+  ];
+  assert.deepEqual(ids(sortReady(things, "best")), ["sooner", "later", "none", "repeating"]);
+});
+
+test("best first: then the longest expected duration, then the Thing rejected longest ago", () => {
+  const things = [
+    ready("short", { durationMinimumMinutes: 5, durationMaximumMinutes: 60 }),
+    ready("long", { durationMinimumMinutes: 40, durationMaximumMinutes: 45 }),
+    ready("rejected", { lastRejection: "2026-11-18T09:00:00Z" }),
+    ready("neverRejected"),
+  ];
+  // Expected duration: the minimum and 67 % of the gap, as Things counts it: 5 + 55 × 0.67 = 41.85 < 43.35.
+  assert.deepEqual(ids(sortReady(things, "best")), ["long", "short", "neverRejected", "rejected"]);
+});
+
+test("the other sorts: importance, shortest, group and name", () => {
+  const things = [
+    ready("b", { name: "banana", groupName: "Work", importance: 0.3, durationMaximumMinutes: 30 }),
+    ready("a", {
+      name: "Apple",
+      groupName: "Work",
+      importance: 0.8,
+      durationMinimumMinutes: 1,
+      durationMaximumMinutes: 2,
+    }),
+    ready("c", { name: "cherry", groupName: "Home", importance: 0.5 }),
+  ];
+  assert.deepEqual(ids(sortReady(things, "importance")), ["a", "c", "b"]);
+  assert.deepEqual(ids(sortReady(things, "shortest")), ["a", "c", "b"]);
+  assert.deepEqual(ids(sortReady(things, "group")), ["c", "a", "b"]);
+  assert.deepEqual(ids(sortReady(things, "name")), ["a", "b", "c"]);
+  // The list that it gets stays as it is.
+  assert.deepEqual(ids(things), ["b", "a", "c"]);
+});
+
+test("an unknown sort reads as best first, the default", () => {
+  assert.equal(sortOrders[0].id, "best");
+  const things = [ready("low", { importance: 0.2 }), ready("high", { importance: 0.9 })];
+  assert.deepEqual(ids(sortReady(things, "unknown")), ["high", "low"]);
 });

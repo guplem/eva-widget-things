@@ -9,7 +9,7 @@
       "type": "eva-task-app",
       "label": "Things",
       "description": "The data of Things, from the task app command of your Eva.",
-      "why": "The widget shows the Thing that you do now, the one that Things would pick next, the Things ready to do, and the time left in your session. It only reads.",
+      "why": "The widget shows the Thing that you do now, the one that Things would pick next, the Things ready to do, and the time left in your session. It only reads Things, and keeps how you sort the list in its own state.",
       "required": true
     }
   ],

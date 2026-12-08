@@ -78,7 +78,15 @@
       "state": "ready",
       "blockReason": null,
       "completion": "notStarted",
-      "url": "https://things.example.com/things/t-117"
+      "url": "https://things.example.com/things/t-117",
+      "frequency": {
+        "repetitions": 1,
+        "repetitionsUnit": "total",
+        "wait": 0,
+        "waitUnit": "day"
+      },
+      "finishDate": null,
+      "lastRejection": null
     },
     {
       "id": "t-123",
@@ -93,7 +101,15 @@
       "state": "ready",
       "blockReason": null,
       "completion": "notStarted",
-      "url": "https://things.example.com/things/t-123"
+      "url": "https://things.example.com/things/t-123",
+      "frequency": {
+        "repetitions": 1,
+        "repetitionsUnit": "total",
+        "wait": 0,
+        "waitUnit": "day"
+      },
+      "finishDate": "2026-01-03T18:00:00Z",
+      "lastRejection": null
     },
     {
       "id": "t-108",
@@ -108,7 +124,15 @@
       "state": "ready",
       "blockReason": null,
       "completion": "notStarted",
-      "url": "https://things.example.com/things/t-108"
+      "url": "https://things.example.com/things/t-108",
+      "frequency": {
+        "repetitions": 1,
+        "repetitionsUnit": "total",
+        "wait": 0,
+        "waitUnit": "day"
+      },
+      "finishDate": null,
+      "lastRejection": null
     },
     {
       "id": "t-131",
@@ -123,7 +147,15 @@
       "state": "ready",
       "blockReason": null,
       "completion": "notStarted",
-      "url": "https://things.example.com/things/t-131"
+      "url": "https://things.example.com/things/t-131",
+      "frequency": {
+        "repetitions": 1,
+        "repetitionsUnit": "total",
+        "wait": 0,
+        "waitUnit": "day"
+      },
+      "finishDate": null,
+      "lastRejection": "2025-12-31T17:00:00Z"
     },
     {
       "id": "t-140",
@@ -138,7 +170,15 @@
       "state": "ready",
       "blockReason": null,
       "completion": "notStarted",
-      "url": "https://things.example.com/things/t-140"
+      "url": "https://things.example.com/things/t-140",
+      "frequency": {
+        "repetitions": 2,
+        "repetitionsUnit": "week",
+        "wait": 2,
+        "waitUnit": "day"
+      },
+      "finishDate": null,
+      "lastRejection": null
     },
     {
       "id": "t-112",
@@ -153,7 +193,15 @@
       "state": "ready",
       "blockReason": null,
       "completion": "notStarted",
-      "url": "https://things.example.com/things/t-112"
+      "url": "https://things.example.com/things/t-112",
+      "frequency": {
+        "repetitions": 1,
+        "repetitionsUnit": "total",
+        "wait": 0,
+        "waitUnit": "day"
+      },
+      "finishDate": null,
+      "lastRejection": null
     },
     {
       "id": "t-150",
@@ -168,7 +216,15 @@
       "state": "ready",
       "blockReason": null,
       "completion": "notStarted",
-      "url": "https://things.example.com/things/t-150"
+      "url": "https://things.example.com/things/t-150",
+      "frequency": {
+        "repetitions": 1,
+        "repetitionsUnit": "total",
+        "wait": 0,
+        "waitUnit": "day"
+      },
+      "finishDate": null,
+      "lastRejection": null
     },
     {
       "id": "t-160",
@@ -183,7 +239,15 @@
       "state": "ready",
       "blockReason": null,
       "completion": "notStarted",
-      "url": "https://things.example.com/things/t-160"
+      "url": "https://things.example.com/things/t-160",
+      "frequency": {
+        "repetitions": 1,
+        "repetitionsUnit": "total",
+        "wait": 0,
+        "waitUnit": "day"
+      },
+      "finishDate": null,
+      "lastRejection": null
     },
     {
       "id": "t-165",
@@ -198,7 +262,15 @@
       "state": "ready",
       "blockReason": null,
       "completion": "notStarted",
-      "url": "https://things.example.com/things/t-165"
+      "url": "https://things.example.com/things/t-165",
+      "frequency": {
+        "repetitions": 1,
+        "repetitionsUnit": "total",
+        "wait": 0,
+        "waitUnit": "day"
+      },
+      "finishDate": null,
+      "lastRejection": null
     },
     {
       "id": "t-170",
@@ -213,7 +285,15 @@
       "state": "ready",
       "blockReason": null,
       "completion": "notStarted",
-      "url": "https://things.example.com/things/t-170"
+      "url": "https://things.example.com/things/t-170",
+      "frequency": {
+        "repetitions": 1,
+        "repetitionsUnit": "total",
+        "wait": 0,
+        "waitUnit": "day"
+      },
+      "finishDate": null,
+      "lastRejection": null
     }
   ]
 }
