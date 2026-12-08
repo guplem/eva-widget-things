@@ -216,3 +216,74 @@ test("a Thing with only a description shows it once, as its title, in two lines 
   );
   expect(lines).toBeLessThanOrEqual(2.1);
 });
+
+/** Answers eva/state.json as Eva does, and keeps each body that the widget saves. */
+async function fakeState(page, saved) {
+  const writes = [];
+  await page.route("**/eva/state.json", async (route) => {
+    if (route.request().method() === "PUT") {
+      writes.push(route.request().postDataJSON());
+      await route.fulfill({ status: 204 });
+    } else {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(saved) });
+    }
+  });
+  return writes;
+}
+
+const unsorted = [
+  thing({
+    id: "a",
+    name: "Sort the cables",
+    groupName: "Home",
+    importance: 0.1,
+    importanceLevel: "negligible",
+    durationMinimumMinutes: 5,
+    durationMaximumMinutes: 5,
+  }),
+  thing({
+    id: "b",
+    name: "Pay the bill",
+    groupName: "Money",
+    importance: 0.9,
+    importanceLevel: "critical",
+    durationMinimumMinutes: 30,
+    durationMaximumMinutes: 60,
+  }),
+  thing({ id: "c", name: "Answer the letter", groupName: "Work", importance: 0.9, importanceLevel: "critical" }),
+];
+
+const readyNames = (page) => page.locator('[data-role="ready"] .thing-name');
+
+test("lists the ready Things best first by default, as Things would pick them with unlimited time", async ({
+  page,
+}) => {
+  await open(page, "large", { body: snapshot({ readyThingCount: 3, readyThings: unsorted }) });
+  await expect(readyNames(page)).toHaveText(["Pay the bill", "Answer the letter", "Sort the cables"]);
+  await expect(page.locator('[data-role="sort"]')).toHaveValue("best");
+});
+
+test("sorts the ready Things another way, and keeps the choice in the widget's state", async ({ page }) => {
+  const writes = await fakeState(page, { otherKey: 1 });
+  await open(page, "large", { body: snapshot({ readyThingCount: 3, readyThings: unsorted }) });
+  await page.locator('[data-role="sort"]').selectOption("name");
+  await expect(readyNames(page)).toHaveText(["Answer the letter", "Pay the bill", "Sort the cables"]);
+  await expect.poll(() => writes.at(-1)).toEqual({ otherKey: 1, readySort: "name" });
+  await page.locator('[data-role="sort"]').selectOption("shortest");
+  await expect(readyNames(page)).toHaveText(["Sort the cables", "Answer the letter", "Pay the bill"]);
+});
+
+test("shows the ready Things in the sort saved in the widget's state", async ({ page }) => {
+  await fakeState(page, { readySort: "group" });
+  await open(page, "large", { body: snapshot({ readyThingCount: 3, readyThings: unsorted }) });
+  await expect(page.locator('[data-role="sort"]')).toHaveValue("group");
+  await expect(readyNames(page)).toHaveText(["Sort the cables", "Pay the bill", "Answer the letter"]);
+});
+
+test("outside Eva, the sort still changes, and stays in memory", async ({ page }) => {
+  await open(page, "large", { body: snapshot({ readyThingCount: 3, readyThings: unsorted }) });
+  await page.locator('[data-role="sort"]').selectOption("importance");
+  await expect(readyNames(page)).toHaveText(["Pay the bill", "Answer the letter", "Sort the cables"]);
+  await page.locator('[data-role="sort"]').selectOption("name");
+  await expect(readyNames(page)).toHaveText(["Answer the letter", "Pay the bill", "Sort the cables"]);
+});

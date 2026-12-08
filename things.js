@@ -42,6 +42,11 @@ export function safeLink(value) {
  */
 function readThing(value) {
   if (!isObject(value)) return null;
+  const importance = count(value.importance);
+  // Things counts a finish date as a deadline only for a Thing done a total number of times: for a
+  // repeating one, it is the end of the repetitions.
+  const deadline =
+    isObject(value.frequency) && value.frequency.repetitionsUnit === "total" ? time(value.finishDate) : null;
   const name = text(value.name);
   const description = text(value.description);
   if (name === null && description === null) return null;
@@ -51,11 +56,14 @@ function readThing(value) {
     description: name === null ? null : description,
     untitled: name === null,
     groupName: text(value.groupName),
+    importance,
     importanceLevel: importanceLevels.includes(value.importanceLevel) ? value.importanceLevel : null,
     durationMinimumMinutes: count(value.durationMinimumMinutes),
     durationMaximumMinutes: count(value.durationMaximumMinutes),
     blocked: value.state === "blocked",
     blockReason: text(value.blockReason),
+    deadline,
+    lastRejection: time(value.lastRejection),
     url: safeLink(value.url),
   };
 }
@@ -107,17 +115,71 @@ export function nextIsActive(snapshot) {
   return activeThing.id !== null ? activeThing.id === nextThing.id : activeThing.name === nextThing.name;
 }
 
+/** The ways to sort the ready Things. The first one is the default. */
+export const sortOrders = [
+  { id: "best", label: "Best first" },
+  { id: "importance", label: "Importance" },
+  { id: "shortest", label: "Shortest first" },
+  { id: "group", label: "Group" },
+  { id: "name", label: "Name" },
+];
+
+/** The duration that Things expects: the minimum and 67 % of the gap to the maximum. */
+function expectedMinutes(thing) {
+  const minimum = thing.durationMinimumMinutes ?? thing.durationMaximumMinutes ?? 0;
+  const maximum = thing.durationMaximumMinutes ?? minimum;
+  return minimum + (maximum - minimum) * 0.67;
+}
+
+function compareText(a, b) {
+  return (a ?? "").localeCompare(b ?? "", undefined, { sensitivity: "base", numeric: true });
+}
+
 /**
- * The first `limit` ready Things, apart from the ones shown above the list, and how many more are
+ * The order of Things' own pick (`Prioritization.getBest` of the Things app), with unlimited time:
+ * the highest importance, then a Thing with a deadline, the nearest one first, then the longest
+ * expected duration, then the Thing rejected longest ago, or never.
+ */
+function compareBest(a, b) {
+  const byImportance = (b.importance ?? -1) - (a.importance ?? -1);
+  if (byImportance !== 0) return byImportance;
+  if (a.deadline !== b.deadline) {
+    if (a.deadline === null) return 1;
+    if (b.deadline === null) return -1;
+    return Date.parse(a.deadline) - Date.parse(b.deadline);
+  }
+  const byDuration = expectedMinutes(b) - expectedMinutes(a);
+  if (byDuration !== 0) return byDuration;
+  return (
+    (a.lastRejection === null ? 0 : Date.parse(a.lastRejection)) -
+    (b.lastRejection === null ? 0 : Date.parse(b.lastRejection))
+  );
+}
+
+const comparers = {
+  best: compareBest,
+  importance: (a, b) => (b.importance ?? -1) - (a.importance ?? -1) || compareBest(a, b),
+  shortest: (a, b) => expectedMinutes(a) - expectedMinutes(b) || compareBest(a, b),
+  group: (a, b) => compareText(a.groupName, b.groupName) || compareText(a.name, b.name),
+  name: (a, b) => compareText(a.name, b.name) || compareText(a.groupName, b.groupName),
+};
+
+/** A sorted copy of the ready Things. An unknown order reads as the default, best first. */
+export function sortReady(things, order) {
+  return [...things].sort(comparers[order] ?? compareBest);
+}
+
+/**
+ * The first `limit` ready Things in `order`, apart from the ones shown above the list, and how many more are
  * ready. `total` counts every ready Thing that the list stands for.
  */
-export function readyList(snapshot, limit) {
+export function readyList(snapshot, limit, order = sortOrders[0].id) {
   const shownAbove = new Set(
     [snapshot.activeThing, snapshot.nextThing]
       .filter((thing) => thing !== null && thing.id !== null)
       .map((thing) => thing.id),
   );
-  const rest = snapshot.readyThings.filter((thing) => thing.id === null || !shownAbove.has(thing.id));
+  const rest = sortReady(snapshot.readyThings, order).filter((thing) => thing.id === null || !shownAbove.has(thing.id));
   const total = Math.max(rest.length, snapshot.readyThingCount - (snapshot.readyThings.length - rest.length));
   const items = rest.slice(0, Math.max(0, limit));
   return { items, more: total - items.length, total };

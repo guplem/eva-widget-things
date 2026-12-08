@@ -2,7 +2,7 @@
 
 A widget for [Eva](https://github.com/guplem/eva)'s home page. It shows your day in [Things](https://github.com/guplem/Things): the Thing that you do now, the one that Things would pick next, the Things that are ready to do, and the time left in your session. A Thing is anything to do: a task, a habit, a reminder, an idea, or something to enjoy.
 
-The widget only reads. Each name opens the Thing in the Things web app, in a new tab.
+The widget only reads Things. It saves one choice of its own, in Eva: how you sort the ready Things. Each name opens the Thing in the Things web app, in a new tab.
 
 **Demo:** https://guplem.github.io/eva-widget-things/
 
@@ -16,7 +16,14 @@ The demo shows the invented example of [`example/task-app.json`](example/task-ap
 
 - **Now:** the active Thing, with how long it has been active, its group, its importance and its duration.
 - **Next:** the Thing that Things would pick now, when it is not the active one. When there is none, the widget says why: no time is left in your session, or nothing can be done now, and when the next Thing becomes available.
-- **Ready:** the first Things that are ready to do, in Things' order, with "and N more".
+- **Ready:** the first Things that are ready to do, with "and N more". A menu sorts them:
+  - **Best first**, the default: the Thing that Things would pick now if your time had no limit, as its own pick does. The highest importance first; then a Thing with a deadline, the nearest one first; then the longest expected duration (the minimum and 67 % of the gap to the maximum); then the Thing that you rejected longest ago, or never.
+  - **Importance**, **Shortest first**, **Group** and **Name**. Ties keep the best first order.
+
+  Eva keeps your choice, so each of your devices shows the same sort. Outside Eva, the widget forgets it on reload.
+
+  The widget sorts only the Things of the snapshot. Things writes the first 50 by default, by group and name, and `readyThingsTruncated` says when it left some out. To sort all of them, add `"--limit", "1000"` to the command of step 1.
+
 - **The time left** in your session, at the top right.
 - **When the data was made:** "updated 3 min ago". Data older than 15 minutes is marked with a warning.
 - **The states:** no task app set up, Things not available, data that does not fit, and nothing to do.
@@ -85,9 +92,9 @@ Eva answers `eva/task-app.json` with what the command printed. Any command that 
 | `groups`               | Each group: `{ id, name, url, readyThingCount }`.                                |
 | `readyThingCount`      | How many Things are ready.                                                       |
 | `readyThingsTruncated` | `true` when `readyThings` holds only the first ones.                             |
-| `readyThings`          | The ready Things, in priority order.                                             |
+| `readyThings`          | The ready Things, by group, then by name.                                        |
 
-A Thing has `id`, `groupId`, `groupName`, `name`, `description`, `importance` (0 to 1), `importanceLevel` (`negligible`, `desirable`, `mandatory` or `critical`), `durationMinimumMinutes`, `durationMaximumMinutes`, `state` (`ready` or `blocked`), `blockReason`, `completion` and `url`. A Thing needs a `name` or a `description`: with only a description, the widget shows the description as its title.
+A Thing has `id`, `groupId`, `groupName`, `name`, `description`, `importance` (0 to 1), `importanceLevel` (`negligible`, `desirable`, `mandatory` or `critical`), `durationMinimumMinutes`, `durationMaximumMinutes`, `state` (`ready` or `blocked`), `blockReason`, `completion`, `finishDate`, `frequency` (`repetitionsUnit` is `total` when `finishDate` is a deadline), `lastRejection` and `url`. A Thing needs a `name` or a `description`: with only a description, the widget shows the description as its title.
 
 The widget ignores unknown fields, and reads a missing field, or one of another type, as missing. It shows each text as text, never as HTML, and makes a link only of an `https` address.
 
