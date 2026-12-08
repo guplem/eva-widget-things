@@ -16,7 +16,7 @@ The demo shows the invented example of [`example/task-app.json`](example/task-ap
 
 - **Now:** the active Thing, with how long it has been active, its group, its importance and its duration.
 - **Next:** the Thing that Things would pick now, when it is not the active one. When there is none, the widget says why: no time is left in your session, or nothing can be done now, and when the next Thing becomes available.
-- **Ready:** the first Things that are ready to do, in Things' order, with "and N more".
+- **Ready:** the first Things that are ready to do, by group and name, with "and N more".
 - **The time left** in your session, at the top right.
 - **When the data was made:** "updated 3 min ago". Data older than 15 minutes is marked with a warning.
 - **The states:** no task app set up, Things not available, data that does not fit, and nothing to do.
@@ -85,7 +85,7 @@ Eva answers `eva/task-app.json` with what the command printed. Any command that 
 | `groups`               | Each group: `{ id, name, url, readyThingCount }`.                                |
 | `readyThingCount`      | How many Things are ready.                                                       |
 | `readyThingsTruncated` | `true` when `readyThings` holds only the first ones.                             |
-| `readyThings`          | The ready Things, in priority order.                                             |
+| `readyThings`          | The ready Things, by group, then by name.                                        |
 
 A Thing has `id`, `groupId`, `groupName`, `name`, `description`, `importance` (0 to 1), `importanceLevel` (`negligible`, `desirable`, `mandatory` or `critical`), `durationMinimumMinutes`, `durationMaximumMinutes`, `state` (`ready` or `blocked`), `blockReason`, `completion` and `url`. A Thing needs a `name` or a `description`: with only a description, the widget shows the description as its title.
 
