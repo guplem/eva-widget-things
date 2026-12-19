@@ -1,5 +1,7 @@
 # Things
 
+> **Eva replaces this widget.** Things now live inside Eva, as files in the vault, and her home page shows the session. Eva no longer gives a widget the task app data, so this widget shows nothing on a current Eva. This repository stays as a record.
+
 A widget for [Eva](https://github.com/guplem/eva)'s home page. It shows your day in [Things](https://github.com/guplem/Things): the Thing that you do now, the one that Things would pick next, the Things that are ready to do, and the time left in your session. A Thing is anything to do: a task, a habit, a reminder, an idea, or something to enjoy.
 
 The widget only reads Things. It saves one choice of its own, in Eva: how you sort the ready Things. Each name opens the Thing in the Things web app, in a new tab.
